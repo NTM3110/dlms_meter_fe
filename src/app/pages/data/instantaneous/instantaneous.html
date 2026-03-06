@@ -1,0 +1,113 @@
+<div class="data-container">
+    <mat-card>
+        <mat-card-header>
+            <mat-card-title>Real-Time Meter Reading</mat-card-title>
+        </mat-card-header>
+
+        <mat-card-content>
+            <!-- Controls Selection -->
+            <div class="controls-section">
+                <mat-form-field appearance="outline">
+                    <mat-label>Select Meter</mat-label>
+                    <mat-select [(ngModel)]="selectedMeasurementPoint">
+                        <mat-option *ngFor="let meter of meters" [value]="meter.outstation">
+                            {{ meter.outstation }}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Target Date (Profile)</mat-label>
+                    <input matInput [matDatepicker]="picker" [(ngModel)]="selectedDate">
+                    <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                    <mat-datepicker #picker></mat-datepicker>
+                </mat-form-field>
+            </div>
+
+            <div class="actions-section">
+                <button mat-raised-button color="primary" (click)="readBilling()"
+                    [disabled]="loading || exporting || !selectedMeasurementPoint">
+                    Read Billing Default
+                </button>
+                <button mat-raised-button color="accent" (click)="readProfile()"
+                    [disabled]="loading || exporting || !selectedMeasurementPoint || !selectedDate">
+                    Load Profile
+                </button>
+                <button mat-raised-button color="warn" (click)="exportCsv()"
+                    [disabled]="loading || exporting || !selectedMeasurementPoint || !selectedDate">
+                    <mat-icon>file_download</mat-icon> Export CSV
+                </button>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <!-- Loading State -->
+            <div *ngIf="loading || exporting" class="loading-state">
+                <mat-spinner diameter="40"></mat-spinner>
+                <p *ngIf="loading">Reading data from meter...</p>
+                <p *ngIf="exporting">Exporting CSV...</p>
+            </div>
+
+            <!-- Result View -->
+            <div *ngIf="readingResult && !loading" class="result-state">
+                <h3>Reading Result</h3>
+
+                <!-- Table View for Instantaneous Billing Data List -->
+                <div class="table-container" *ngIf="isTableData && tableMode === 'billing'">
+                    <mat-table [dataSource]="dataSource" class="mat-elevation-z2">
+                        <!-- Obis Column -->
+                        <ng-container matColumnDef="obis">
+                            <mat-header-cell *matHeaderCellDef>OBIS</mat-header-cell>
+                            <mat-cell *matCellDef="let row">{{ row.obis }}</mat-cell>
+                        </ng-container>
+
+                        <!-- Description Column -->
+                        <ng-container matColumnDef="description">
+                            <mat-header-cell *matHeaderCellDef>Description</mat-header-cell>
+                            <mat-cell *matCellDef="let row">{{ row.description }}</mat-cell>
+                        </ng-container>
+
+                        <!-- Value Column -->
+                        <ng-container matColumnDef="value">
+                            <mat-header-cell *matHeaderCellDef>Value</mat-header-cell>
+                            <mat-cell *matCellDef="let row">{{ row.value }}</mat-cell>
+                        </ng-container>
+
+                        <!-- Unit Column -->
+                        <ng-container matColumnDef="unit">
+                            <mat-header-cell *matHeaderCellDef>Unit</mat-header-cell>
+                            <mat-cell *matCellDef="let row">{{ row.unit }}</mat-cell>
+                        </ng-container>
+
+                        <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+                        <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+                    </mat-table>
+                </div>
+
+                <!-- Table View for Two Dimensional Profile Array -->
+                <div class="table-container" *ngIf="isTableData && tableMode === 'profile'">
+                    <mat-table [dataSource]="dataSource" class="mat-elevation-z2">
+                        <!-- Dynamic Columns -->
+                        <ng-container *ngFor="let column of displayedColumns; let i = index" [matColumnDef]="column">
+                            <mat-header-cell *matHeaderCellDef>
+                                <!-- Custom Header Names based on index -->
+                                <span *ngIf="i === 0">Date</span>
+                                <span *ngIf="i === 1">Variable</span>
+                                <span *ngIf="i > 1">{{ getTimeLabel(i) }}</span>
+                            </mat-header-cell>
+                            <mat-cell *matCellDef="let row"> {{ row[column] }} </mat-cell>
+                        </ng-container>
+
+                        <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+                        <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+                    </mat-table>
+                </div>
+
+                <!-- Fallback JSON View for Single Variable Reads -->
+                <div class="data-pre" *ngIf="!isTableData">
+                    <pre>{{ readingResult | json }}</pre>
+                </div>
+            </div>
+        </mat-card-content>
+    </mat-card>
+</div>
