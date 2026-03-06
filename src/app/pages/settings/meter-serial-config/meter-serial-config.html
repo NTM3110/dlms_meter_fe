@@ -20,7 +20,7 @@
             </mat-card-header>
             <mat-card-content style="margin-top: 16px;">
                 <div class="table-container" style="overflow-x: auto;">
-                    <table mat-table [dataSource]="serials" class="mat-elevation-z1" style="width: 100%;">
+                    <table mat-table [dataSource]="serialsDataSource" class="mat-elevation-z1" style="width: 100%;">
                         <ng-container matColumnDef="name">
                             <th mat-header-cell *matHeaderCellDef> Name </th>
                             <td mat-cell *matCellDef="let element"> {{element.name}} </td>
@@ -90,7 +90,7 @@
             </mat-card-header>
             <mat-card-content style="margin-top: 16px;">
                 <div class="table-container" style="overflow-x: auto;">
-                    <table mat-table [dataSource]="meters" class="mat-elevation-z1" style="width: 100%;">
+                    <table mat-table [dataSource]="metersDataSource" class="mat-elevation-z1" style="width: 100%;">
                         <ng-container matColumnDef="outstation">
                             <th mat-header-cell *matHeaderCellDef> Outstation </th>
                             <td mat-cell *matCellDef="let element"> {{element.outstation}} </td>

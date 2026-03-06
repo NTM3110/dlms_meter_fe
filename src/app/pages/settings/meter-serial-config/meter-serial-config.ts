@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
-import { MatTableModule } from '@angular/material/table';
+import { MatTableModule, MatTableDataSource } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { MatDividerModule } from '@angular/material/divider';
@@ -29,8 +29,8 @@ import { MeterConfigDialog } from './meter-config-dialog/meter-config-dialog';
   styleUrl: './meter-serial-config.scss'
 })
 export class MeterSerialConfig implements OnInit {
-  serials: any[] = [];
-  meters: any[] = [];
+  serialsDataSource = new MatTableDataSource<any>([]);
+  metersDataSource = new MatTableDataSource<any>([]);
   availablePorts: string[] = [];
 
   serialColumns: string[] = ['name', 'port', 'baud_rate', 'data_bits', 'stop_bits', 'parity', 'actions'];
@@ -58,22 +58,22 @@ export class MeterSerialConfig implements OnInit {
 
   loadData() {
     this.dlmsService.getSerialSettings().subscribe({
-      next: (res) => this.serials = res || [],
+      next: (res) => { this.serialsDataSource.data = res || []; },
       error: (err) => console.error('Failed to load serials', err)
     });
 
     this.dlmsService.getMeters().subscribe({
-      next: (res) => this.meters = res || [],
+      next: (res) => { this.metersDataSource.data = res || []; },
       error: (err) => console.error('Failed to load meters', err)
     });
   }
 
   hasMetersForSerial(serialId: number): boolean {
-    return this.meters.some(m => m.serial_id === serialId);
+    return this.metersDataSource.data.some((m: any) => m.serial_id === serialId);
   }
 
   getSerialName(serialId: number): string {
-    const s = this.serials.find(x => x.id === serialId);
+    const s = this.serialsDataSource.data.find((x: any) => x.id === serialId);
     return s ? `${s.name} (${s.port})` : serialId.toString();
   }
 
@@ -110,7 +110,7 @@ export class MeterSerialConfig implements OnInit {
   openMeterDialog(meter: any = null) {
     const dialogRef = this.dialog.open(MeterConfigDialog, {
       width: '450px',
-      data: { meter, serials: this.serials }
+      data: { meter, serials: this.serialsDataSource.data }
     });
 
     dialogRef.afterClosed().subscribe(res => {

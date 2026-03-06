@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, inject } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router, ActivatedRoute, NavigationEnd } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -8,7 +8,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AuthService } from '../../../services/auth.service';
-import { filter } from 'rxjs/operators';
+import { filter, startWith } from 'rxjs/operators';
 
 @Component({
     selector: 'app-header',
@@ -26,7 +26,7 @@ import { filter } from 'rxjs/operators';
     templateUrl: './header.component.html',
     styleUrl: './header.component.scss',
 })
-export class HeaderComponent {
+export class HeaderComponent implements OnInit {
     @Output() menuToggle = new EventEmitter<void>();
 
     private authService = inject(AuthService);
@@ -35,9 +35,14 @@ export class HeaderComponent {
     currentUser$ = this.authService.currentUser$;
     pageTitle = '';
 
-    constructor() {
+    ngOnInit(): void {
+        // startWith(null) fires immediately so we get the title on first render,
+        // then again on every subsequent navigation.
         this.router.events
-            .pipe(filter(event => event instanceof NavigationEnd))
+            .pipe(
+                filter(event => event instanceof NavigationEnd),
+                startWith(null)
+            )
             .subscribe(() => {
                 this.pageTitle = this.getRouteTitle(this.route);
             });
@@ -60,7 +65,7 @@ export class HeaderComponent {
         let title = '';
         while (currentRoute?.firstChild) {
             currentRoute = currentRoute.firstChild;
-            const dataTitle = currentRoute.snapshot.data['title'] as string | undefined;
+            const dataTitle = currentRoute.snapshot.data?.['title'] as string | undefined;
             if (dataTitle) {
                 title = dataTitle;
             }
